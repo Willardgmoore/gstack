@@ -57,4 +57,31 @@ describe('import graph: RSpec specs mirror app/ and lib/', () => {
     });
     expect(testsFor(buildGraph(repo.work), 'app/models/order.rb').tests).toEqual([]);
   });
+
+  // Value: protects=a Rails source under app/ or lib/ selects the Minitest test at its conventional path;
+  //   fails_when=the Minitest convention edge is removed; why_new=Minitest repos had no lane for any Ruby source;
+  //   seam=none; no_claim=running Minitest (graph only)
+  test('Minitest: test/<path>_test.rb selects app/<path>.rb and lib/<path>.rb the same way', () => {
+    const repo = fixture();
+    commit(repo, {
+      'app/models/user.rb': 'class User < ApplicationRecord; end\n',
+      'app/models/staging_refresh/state.rb': 'class StagingRefresh::State; end\n',
+      'app/controllers/users_controller.rb': 'class UsersController; end\n',
+      'lib/parser.rb': 'class Parser; end\n',
+      'engines/billing/app/models/invoice.rb': 'class Invoice; end\n',
+      'test/test_helper.rb': '# loads the app\n',
+      'test/models/user_test.rb': "require 'test_helper'\nclass UserTest < ActiveSupport::TestCase; end\n",
+      'test/models/staging_refresh/state_test.rb': "require 'test_helper'\nclass StagingRefresh::StateTest < ActiveSupport::TestCase; end\n",
+      'test/controllers/users_controller_test.rb': "require 'test_helper'\nclass UsersControllerTest < ActionDispatch::IntegrationTest; end\n",
+      'test/lib/parser_test.rb': "require 'test_helper'\nclass ParserTest < ActiveSupport::TestCase; end\n",
+      'engines/billing/test/models/invoice_test.rb': 'class InvoiceTest < ActiveSupport::TestCase; end\n',
+      'test/system/users_test.rb': "require 'application_system_test_case'\nclass UsersTest < ApplicationSystemTestCase; end\n",
+    });
+    const g = buildGraph(repo.work);
+    expect(testsFor(g, 'app/models/user.rb').tests).toEqual(['test/models/user_test.rb']);
+    expect(testsFor(g, 'app/models/staging_refresh/state.rb').tests).toEqual(['test/models/staging_refresh/state_test.rb']);
+    expect(testsFor(g, 'app/controllers/users_controller.rb').tests).toEqual(['test/controllers/users_controller_test.rb']);
+    expect(testsFor(g, 'lib/parser.rb').tests).toEqual(['test/lib/parser_test.rb']);
+    expect(testsFor(g, 'engines/billing/app/models/invoice.rb').tests).toEqual(['engines/billing/test/models/invoice_test.rb']);
+  });
 });

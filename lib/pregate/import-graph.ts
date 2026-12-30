@@ -604,9 +604,9 @@ function conventionBins(test: string, files: Set<string>): string[] {
   return out;
 }
 
-/** The Ruby sources an RSpec spec names by convention: spec/models/user_spec.rb names app/models/user.rb, spec/lib/parser_spec.rb names lib/parser.rb, and an engine's engines/x/spec/... names engines/x/app/... the same way. */
+/** The Ruby sources an RSpec spec or a Minitest test names by convention: spec/models/user_spec.rb and test/models/user_test.rb name app/models/user.rb, spec/lib/parser_spec.rb and test/lib/parser_test.rb name lib/parser.rb, and an engine's engines/x/spec/... or engines/x/test/... names engines/x/app/... the same way. */
 function conventionRubySubjects(test: string, files: Set<string>): string[] {
-  const m = /^((?:.+\/)?)spec\/(.+)_spec\.rb$/.exec(test);
+  const m = /^((?:.+\/)?)spec\/(.+)_spec\.rb$/.exec(test) ?? /^((?:.+\/)?)test\/(.+)_test\.rb$/.exec(test);
   return m ? [`${m[1]}app/${m[2]}.rb`, `${m[1]}${m[2]}.rb`].filter(f => files.has(f)) : [];
 }
 
